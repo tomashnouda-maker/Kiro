@@ -1,1 +1,797 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>Genius Kiro Hany - نظام المكتبة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E📚%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#f5f4ff; --card:#ffffff; --text:#1c1535; --muted:#6b6486;
+  --border:#e8e4f5; --primary:#7c3aed; --primary2:#3b82f6; --accent:#06b6d4;
+  --success:#16a34a; --danger:#dc2626; --warning:#f59e0b;
+  --shadow:0 10px 30px rgba(80,40,160,.08);
+  --grad:linear-gradient(135deg,#7c3aed,#3b82f6,#06b6d4);
+}
+html.dark{
+  --bg:#0b0820; --card:#161232; --text:#f1edff; --muted:#9b95b8;
+  --border:#2a2350; --shadow:0 10px 30px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;font-size:14px}
+a{color:var(--primary);text-decoration:none}
 
+/* Login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--grad)}
+.login-card{width:100%;max-width:420px;background:var(--card);border-radius:24px;padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.login-card h1{margin:0 0 4px;text-align:center;font-size:22px}
+.login-card .sub{text-align:center;color:var(--muted);font-size:12px;margin-bottom:20px}
+.logo{width:64px;height:64px;border-radius:18px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary)}
+.btn{padding:12px 18px;border-radius:12px;font-weight:800;background:var(--grad);color:#fff;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.success{background:var(--success);color:#fff}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.warn{background:var(--warning);color:#fff}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.err{background:#fee;color:#c00;padding:8px;border-radius:8px;text-align:center;font-size:13px;margin-top:8px}
+
+/* App shell */
+.app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--grad);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px}
+.topbar .brand .lg{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.topbar .spacer{flex:1}
+.icon-btn{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:64px;z-index:40}
+.tabs button{padding:14px 18px;background:transparent;color:var(--muted);font-weight:800;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.active{color:var(--primary);border-color:var(--primary)}
+.container{padding:16px;max-width:1100px;margin:0 auto;width:100%;flex:1}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:12px}
+.grid.cols-2{grid-template-columns:repeat(2,1fr)}
+.grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat .v{font-size:22px;font-weight:900;color:var(--primary)}
+.stat .l{font-size:12px;color:var(--muted);margin-top:4px;font-weight:700}
+
+/* List items */
+.item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card);margin-bottom:8px;cursor:pointer;transition:.15s}
+.item:hover{border-color:var(--primary);transform:translateY(-1px)}
+.item .av{width:42px;height:42px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+.item .info{flex:1;min-width:0}
+.item .info .n{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .info .m{font-size:12px;color:var(--muted);direction:ltr;text-align:start}
+.item .due{font-weight:900;color:var(--danger);white-space:nowrap}
+.item .ok{color:var(--success)}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:center;justify-content:center;padding:12px;overflow-y:auto}
+.modal-card{background:var(--card);border-radius:20px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:20px}
+.modal-card h3{margin:0 0 14px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row > *{flex:1;min-width:120px}
+
+/* Invoice */
+.inv{background:#fff;color:#1c1535;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px}
+.inv-hd{background:var(--grad);color:#fff;padding:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.inv-hd h1{margin:0;font-size:20px}
+.inv-body{padding:20px}
+.inv-body table{width:100%;border-collapse:collapse;margin-top:10px}
+.inv-body th,.inv-body td{padding:8px;text-align:start;border-bottom:1px solid #eee;font-size:13px}
+.inv-body th{background:#f5f3ff;color:#6b21a8}
+.totals{margin-top:14px;margin-inline-start:auto;max-width:280px;background:#faf8ff;border-radius:14px;padding:14px}
+.totals div{display:flex;justify-content:space-between;margin:5px 0;font-size:14px}
+.totals .big{font-size:18px;font-weight:900;color:#7c3aed;border-top:1px solid #ddd;padding-top:8px;margin-top:8px}
+.qr-box{background:#fff;border:1px solid #eee;border-radius:12px;padding:8px;text-align:center;font-size:10px;color:#666;display:inline-block}
+.qr-box canvas,.qr-box img{display:block;margin:0 auto}
+.inv-ft{background:linear-gradient(135deg,#faf5ff,#eef2ff);padding:16px;text-align:center;border-top:2px dashed #e9d5ff;cursor:pointer}
+.inv-ft .dev{font-size:15px;font-weight:900;color:#7c3aed}
+.inv-ft .ph{font-weight:800;direction:ltr;margin-top:4px;font-size:13px}
+.inv-ft .it{font-size:11px;color:#666;font-style:italic;margin-top:6px}
+
+.badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:900;display:inline-block}
+.badge.paid{background:#dcfce7;color:#15803d}
+.badge.unpaid{background:#fee2e2;color:#b91c1c}
+.badge.partial{background:#fef3c7;color:#92400e}
+
+.empty{text-align:center;color:var(--muted);padding:32px 16px;font-size:14px}
+.fab{position:fixed;bottom:20px;inset-inline-end:20px;width:60px;height:60px;border-radius:50%;background:var(--grad);color:#fff;font-size:28px;box-shadow:0 10px 30px rgba(124,58,237,.4);z-index:30;display:flex;align-items:center;justify-content:center}
+
+.public-wrap{max-width:680px;margin:0 auto;padding:16px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.section-title h2{margin:0;font-size:16px}
+
+@media print{
+  body{background:#fff}
+  .topbar,.tabs,.no-print,.fab{display:none !important}
+  .container{padding:0;max-width:100%}
+  .inv{box-shadow:none;border-radius:0}
+}
+@media (max-width:520px){
+  .grid.cols-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ============ STORAGE ============
+const AUTH={u:"Kiro Hany",p:"Genius Kiro Hany",key:"gkh_auth"};
+const DEV={name:"توماس شنودة فرح",brand:"توماس كود",phone:"01288769853",intl:"201288769853"};
+const LIB={name:"Genius Kiro Hany",tag:"نظام محاسبة المكتبة"};
+const DB_KEY="gkh_data_v1";
+const THEME_KEY="gkh_theme";
+
+const def={customers:[],invoices:[],counter:1000};
+let data=load();
+
+function load(){
+  try{const r=localStorage.getItem(DB_KEY);return r?JSON.parse(r):{...def}}catch{return{...def}}
+}
+function save(){localStorage.setItem(DB_KEY,JSON.stringify(data));render()}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function fmt(n){return (Number(n)||0).toLocaleString('ar-EG',{maximumFractionDigits:2})+" ج.م"}
+function fmtDate(t){return new Date(t).toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'})}
+function normPhone(p){const d=(p||"").replace(/\D/g,"");return d.startsWith("0")?"20"+d.slice(1):d}
+
+// Theme
+function applyTheme(){
+  const t=localStorage.getItem(THEME_KEY)||"light";
+  document.documentElement.classList.toggle("dark",t==="dark");
+}
+function toggleTheme(){
+  const t=localStorage.getItem(THEME_KEY)==="dark"?"light":"dark";
+  localStorage.setItem(THEME_KEY,t);applyTheme();render();
+}
+applyTheme();
+
+// Customer ops
+function addCustomer(c){data.customers.push({id:uid(),createdAt:Date.now(),items:[],...c});save()}
+function updateCustomer(id,patch){const c=data.customers.find(x=>x.id===id);if(c){Object.assign(c,patch);save()}}
+function deleteCustomer(id){
+  if(!confirm("حذف العميل وجميع فواتيره؟"))return;
+  data.customers=data.customers.filter(c=>c.id!==id);
+  data.invoices=data.invoices.filter(i=>i.customerId!==id);
+  save();
+}
+function addItemToCustomer(cid,item){
+  const c=data.customers.find(x=>x.id===cid);if(!c)return;
+  c.items=c.items||[];c.items.push({id:uid(),...item,invoiced:false});save();
+}
+function removeItem(cid,iid){
+  const c=data.customers.find(x=>x.id===cid);if(!c)return;
+  c.items=c.items.filter(i=>i.id!==iid);save();
+}
+
+// Invoices
+function createInvoice(cid,paid,notes){
+  const c=data.customers.find(x=>x.id===cid);if(!c)return null;
+  const items=(c.items||[]).filter(i=>!i.invoiced);
+  if(!items.length){alert("لا توجد عناصر غير مفوترة");return null}
+  const total=items.reduce((s,i)=>s+i.price*i.quantity,0);
+  const pd=Math.min(Number(paid)||0,total);
+  const inv={
+    id:uid(),number:"INV-"+(++data.counter),customerId:cid,customerName:c.name,customerPhone:c.phone,
+    items:items.map(i=>({id:i.id,name:i.name,price:i.price,quantity:i.quantity})),
+    total,paid:pd,status:pd>=total?"paid":(pd>0?"partial":"unpaid"),
+    notes:notes||"",createdAt:Date.now()
+  };
+  data.invoices.unshift(inv);
+  items.forEach(i=>i.invoiced=true);
+  save();return inv;
+}
+function updatePaid(invId,paid){
+  const i=data.invoices.find(x=>x.id===invId);if(!i)return;
+  i.paid=Math.max(0,Math.min(Number(paid)||0,i.total));
+  i.status=i.paid>=i.total?"paid":(i.paid>0?"partial":"unpaid");
+  save();
+}
+function deleteInvoice(id){
+  if(!confirm("حذف الفاتورة؟"))return;
+  data.invoices=data.invoices.filter(i=>i.id!==id);save();
+}
+
+// Stats
+function custStats(cid){
+  const invs=data.invoices.filter(i=>i.customerId===cid);
+  const total=invs.reduce((s,i)=>s+i.total,0);
+  const paid=invs.reduce((s,i)=>s+i.paid,0);
+  const copies=invs.reduce((s,i)=>s+i.items.reduce((a,b)=>a+b.quantity,0),0);
+  return {total,paid,due:total-paid,invoices:invs,copies};
+}
+
+// ============ ROUTER (hash) ============
+function getRoute(){
+  const h=location.hash.slice(1)||"/";
+  return h.split('?')[0]; // تجاهل البرامترات الإضافية في الرابط ليعمل التوجيه بشكل صحيح
+}
+window.addEventListener("hashchange",render);
+function nav(r){location.hash=r}
+
+// ============ AUTH ============
+function isAuthed(){return localStorage.getItem(AUTH.key)==="1"}
+function logout(){localStorage.removeItem(AUTH.key);render()}
+
+// ============ RENDER ============
+const root=document.getElementById("root");
+
+function render(){
+  const route=getRoute();
+  // Public view routes (no auth)
+  if(route.startsWith("/view/invoice/")){return renderInvoiceView(route.split("/")[3])}
+  if(route.startsWith("/view/customer/")){return renderCustomerView(route.split("/")[3])}
+  if(!isAuthed()){return renderLogin()}
+  renderApp(route);
+}
+
+function renderLogin(){
+  root.innerHTML=`
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="logo">📚</div>
+      <h1>${LIB.name}</h1>
+      <div class="sub">${LIB.tag}</div>
+      <form id="lf">
+        <div class="field"><label>اسم المستخدم</label><input id="lu" required autofocus placeholder="Kiro Hany"></div>
+        <div class="field"><label>كلمة المرور</label><input id="lp" type="password" required placeholder="••••••••"></div>
+        <div id="le"></div>
+        <button class="btn full" style="margin-top:12px">🔓 دخول</button>
+      </form>
+      <div style="margin-top:20px;text-align:center;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:12px">
+        برمجة وتطوير <b>${DEV.name}</b> (${DEV.brand})<br><span dir="ltr"><b>${DEV.phone}</b></span>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("lf").onsubmit=e=>{
+    e.preventDefault();
+    if(document.getElementById("lu").value.trim()===AUTH.u && document.getElementById("lp").value===AUTH.p){
+      localStorage.setItem(AUTH.key,"1");render();
+    }else{
+      document.getElementById("le").innerHTML='<div class="err">بيانات الدخول غير صحيحة</div>';
+    }
+  };
+}
+
+function shell(active,content){
+  const dark=document.documentElement.classList.contains("dark");
+  return `
+  <div class="app">
+    <div class="topbar">
+      <div class="brand"><div class="lg">📚</div><div>${LIB.name}</div></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" onclick="toggleTheme()" title="السمة">${dark?"☀️":"🌙"}</button>
+      <button class="icon-btn" onclick="logout()" title="خروج">⎋</button>
+    </div>
+    <div class="tabs">
+      <button class="${active==='home'?'active':''}" onclick="nav('/')">🏠 الرئيسية</button>
+      <button class="${active==='customers'?'active':''}" onclick="nav('/customers')">👥 العملاء</button>
+      <button class="${active==='invoices'?'active':''}" onclick="nav('/invoices')">🧾 الفواتير</button>
+      <button class="${active==='due'?'active':''}" onclick="nav('/due')">⚠️ المتأخرات</button>
+    </div>
+    <div class="container">${content}</div>
+  </div>`;
+}
+
+function renderApp(route){
+  if(route==="/"||route==="")return renderHome();
+  if(route==="/customers")return renderCustomers();
+  if(route.startsWith("/customer/"))return renderCustomerDetail(route.split("/")[2]);
+  if(route==="/invoices")return renderInvoices();
+  if(route.startsWith("/invoice/"))return renderInvoiceDetail(route.split("/")[2]);
+  if(route==="/due")return renderDue();
+  root.innerHTML=shell("home",'<div class="empty">صفحة غير موجودة</div>');
+}
+
+function renderHome(){
+  const totalCust=data.customers.length;
+  const totalInv=data.invoices.length;
+  const totalCopies=data.invoices.reduce((s,i)=>s+i.items.reduce((a,b)=>a+b.quantity,0),0);
+  const totalDue=data.invoices.reduce((s,i)=>s+(i.total-i.paid),0);
+  const totalPaid=data.invoices.reduce((s,i)=>s+i.paid,0);
+
+  const dueList=data.customers.map(c=>({c,s:custStats(c.id)})).filter(x=>x.s.due>0).sort((a,b)=>b.s.due-a.s.due).slice(0,5);
+
+  const html=`
+    <div class="grid cols-4" style="margin-bottom:14px">
+      <div class="stat"><div class="v">${totalCust}</div><div class="l">👥 العملاء</div></div>
+      <div class="stat"><div class="v">${totalInv}</div><div class="l">🧾 الفواتير</div></div>
+      <div class="stat"><div class="v">${totalCopies}</div><div class="l">📄 إجمالى النسخ</div></div>
+      <div class="stat"><div class="v" style="color:var(--success)">${fmt(totalPaid)}</div><div class="l">💰 المدفوع</div></div>
+    </div>
+    <div class="card" style="border:2px solid var(--danger);background:linear-gradient(135deg,rgba(220,38,38,.05),transparent)">
+      <h2>⚠️ المتأخرات — ${fmt(totalDue)}</h2>
+      ${dueList.length?dueList.map(({c,s})=>`
+        <div class="item" onclick="nav('/customer/${c.id}')">
+          <div class="av">${(c.name||'؟')[0]}</div>
+          <div class="info"><div class="n">${esc(c.name)}</div><div class="m">${c.phone||''}</div></div>
+          <div class="due">${fmt(s.due)}</div>
+        </div>`).join(''):'<div class="empty">لا توجد متأخرات 🎉</div>'}
+      ${dueList.length?`<button class="btn ghost sm" style="margin-top:8px" onclick="nav('/due')">عرض كل المتأخرات →</button>`:''}
+    </div>
+    <div class="card">
+      <h2>⚡ إجراءات سريعة</h2>
+      <div class="row">
+        <button class="btn" onclick="openAddCustomer()">➕ عميل جديد</button>
+        <button class="btn ghost" onclick="nav('/customers')">👥 العملاء</button>
+        <button class="btn ghost" onclick="nav('/invoices')">🧾 الفواتير</button>
+      </div>
+    </div>`;
+  root.innerHTML=shell("home",html);
+}
+
+function renderCustomers(){
+  const list=data.customers.slice().sort((a,b)=>b.createdAt-a.createdAt);
+  const html=`
+    <div class="section-title"><h2>👥 العملاء (${list.length})</h2>
+      <button class="btn sm" onclick="openAddCustomer()">➕ إضافة</button></div>
+    ${list.length?list.map(c=>{
+      const s=custStats(c.id);
+      return `<div class="item" onclick="nav('/customer/${c.id}')">
+        <div class="av">${(c.name||'؟')[0]}</div>
+        <div class="info">
+          <div class="n">${esc(c.name)}</div>
+          <div class="m">📱 ${c.phone||'—'} • ${s.invoices.length} فاتورة • ${s.copies} نسخة</div>
+        </div>
+        <div>${s.due>0?`<span class="due">${fmt(s.due)}</span>`:`<span class="ok">✓ مسدد</span>`}</div>
+      </div>`;
+    }).join(''):'<div class="empty">لا يوجد عملاء. أضف أول عميل ⬇️</div>'}
+    <button class="fab" onclick="openAddCustomer()">+</button>`;
+  root.innerHTML=shell("customers",html);
+}
+
+function renderCustomerDetail(id){
+  const c=data.customers.find(x=>x.id===id);
+  if(!c){root.innerHTML=shell("customers",'<div class="empty">عميل غير موجود</div>');return}
+  const s=custStats(id);
+  const pending=(c.items||[]).filter(i=>!i.invoiced);
+  const html=`
+    <button class="btn ghost sm" onclick="nav('/customers')">→ العملاء</button>
+    <div class="card" style="margin-top:10px">
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div class="av" style="width:60px;height:60px;font-size:24px">${(c.name||'؟')[0]}</div>
+        <div style="flex:1;min-width:160px">
+          <div style="font-size:20px;font-weight:900">${esc(c.name)}</div>
+          <div style="color:var(--muted);direction:ltr">📱 ${c.phone||'—'}</div>
+        </div>
+        <div id="cust-qr-${c.id}" class="qr-box"></div>
+      </div>
+      <div class="grid cols-4" style="margin-top:14px">
+        <div class="stat"><div class="v">${s.invoices.length}</div><div class="l">فواتير</div></div>
+        <div class="stat"><div class="v">${s.copies}</div><div class="l">نسخ</div></div>
+        <div class="stat"><div class="v" style="color:var(--success)">${fmt(s.paid)}</div><div class="l">مدفوع</div></div>
+        <div class="stat"><div class="v" style="color:var(--danger)">${fmt(s.due)}</div><div class="l">متأخر</div></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm" onclick="editCustomer('${c.id}')">✏️ تعديل</button>
+        <button class="btn sm danger" onclick="deleteCustomer('${c.id}');nav('/customers')">🗑️ حذف</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📦 عناصر غير مفوترة (${pending.length})</h2>
+      ${pending.length?pending.map(it=>`
+        <div class="item">
+          <div class="info">
+            <div class="n">${esc(it.name)}</div>
+            <div class="m">${it.quantity} × ${fmt(it.price)} = <b>${fmt(it.quantity*it.price)}</b></div>
+          </div>
+          <button class="btn sm danger" onclick="removeItem('${c.id}','${it.id}')">حذف</button>
+        </div>`).join(''):'<div class="empty">لا توجد عناصر</div>'}
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm" onclick="openAddItem('${c.id}')">➕ صنف</button>
+        ${pending.length?`<button class="btn sm success" onclick="openCreateInvoice('${c.id}')">🧾 إصدار فاتورة</button>`:''}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🧾 فواتير العميل (${s.invoices.length})</h2>
+      ${s.invoices.length?s.invoices.map(i=>`
+        <div class="item" onclick="nav('/invoice/${i.id}')">
+          <div class="info">
+            <div class="n">${i.number}</div>
+            <div class="m">${fmtDate(i.createdAt)} • ${i.items.length} صنف</div>
+          </div>
+          <div style="text-align:end">
+            <div style="font-weight:900">${fmt(i.total)}</div>
+            <span class="badge ${i.status}">${i.status==='paid'?'مدفوعة':i.status==='partial'?'جزئى':'غير مدفوعة'}</span>
+          </div>
+        </div>`).join(''):'<div class="empty">لا فواتير</div>'}
+    </div>`;
+  root.innerHTML=shell("customers",html);
+  drawQR(`cust-qr-${c.id}`,viewUrl("customer",c.id),90,"كيو آر العميل");
+}
+
+function renderInvoices(){
+  const list=data.invoices;
+  const html=`
+    <div class="section-title"><h2>🧾 الفواتير (${list.length})</h2></div>
+    ${list.length?list.map(i=>`
+      <div class="item" onclick="nav('/invoice/${i.id}')">
+        <div class="av">🧾</div>
+        <div class="info">
+          <div class="n">${i.number} — ${esc(i.customerName)}</div>
+          <div class="m">${fmtDate(i.createdAt)} • ${fmt(i.total)}</div>
+        </div>
+        <span class="badge ${i.status}">${i.status==='paid'?'مدفوعة':i.status==='partial'?'جزئى':'غير مدفوعة'}</span>
+      </div>`).join(''):'<div class="empty">لا فواتير. أنشئ فاتورة من صفحة العميل</div>'}`;
+  root.innerHTML=shell("invoices",html);
+}
+
+function renderDue(){
+  const list=data.customers.map(c=>({c,s:custStats(c.id)})).filter(x=>x.s.due>0).sort((a,b)=>b.s.due-a.s.due);
+  const total=list.reduce((s,x)=>s+x.s.due,0);
+  const html=`
+    <div class="card" style="background:var(--grad);color:#fff;border:none">
+      <div style="font-size:13px;opacity:.9">إجمالى المتأخرات</div>
+      <div style="font-size:30px;font-weight:900">${fmt(total)}</div>
+      <div style="font-size:13px;opacity:.9">${list.length} عميل</div>
+    </div>
+    ${list.length?list.map(({c,s})=>{
+      const unpaidInvs=s.invoices.filter(i=>i.total>i.paid);
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div onclick="nav('/customer/${c.id}')" style="cursor:pointer">
+            <div style="font-weight:900;font-size:16px">${esc(c.name)}</div>
+            <div style="color:var(--muted);font-size:12px;direction:ltr">${c.phone||''}</div>
+          </div>
+          <div class="due" style="font-size:18px">${fmt(s.due)}</div>
+        </div>
+        ${unpaidInvs.map(inv=>`
+          <div style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:12px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+              <a onclick="nav('/invoice/${inv.id}')" style="cursor:pointer"><b>${inv.number}</b></a>
+              <span>${fmt(inv.total)}</span>
+            </div>
+            <div class="row" style="align-items:center">
+              <input type="number" id="pay-${inv.id}" value="${inv.paid}" min="0" max="${inv.total}" style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);max-width:120px">
+              <button class="btn sm" onclick="updatePaid('${inv.id}',document.getElementById('pay-${inv.id}').value)">حفظ</button>
+              <button class="btn sm success" onclick="updatePaid('${inv.id}',${inv.total})">سداد كامل</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+    }).join(''):'<div class="empty">🎉 لا توجد متأخرات</div>'}`;
+  root.innerHTML=shell("due",html);
+}
+
+function renderInvoiceDetail(id){
+  const inv=data.invoices.find(x=>x.id===id);
+  if(!inv){root.innerHTML=shell("invoices",'<div class="empty">فاتورة غير موجودة</div>');return}
+  const remaining=inv.total-inv.paid;
+  const totalCopies=inv.items.reduce((s,i)=>s+i.quantity,0);
+  const html=`
+    <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;justify-content:space-between">
+      <button class="btn ghost sm" onclick="nav('/invoices')">→ الفواتير</button>
+      <div class="row" style="flex:0">
+        <button class="btn sm success" onclick="sendWhats('${inv.id}')">💬 واتساب</button>
+        <button class="btn sm" onclick="window.print()">🖨️ طباعة</button>
+        <button class="btn sm warn" onclick="downloadInvoiceHTML('${inv.id}')">⬇️ HTML</button>
+        <button class="btn sm danger" onclick="deleteInvoice('${inv.id}');nav('/invoices')">🗑️</button>
+      </div>
+    </div>
+    <article class="inv">
+      <div class="inv-hd">
+        <div>
+          <div style="font-size:12px;opacity:.9">📚 ${LIB.name}</div>
+          <h1>فاتورة</h1>
+        </div>
+        <div style="text-align:end">
+          <div style="font-size:11px;opacity:.9">رقم</div>
+          <div style="font-weight:900">${inv.number}</div>
+          <div style="font-size:11px;opacity:.9;margin-top:4px">${fmtDate(inv.createdAt)}</div>
+        </div>
+      </div>
+      <div class="inv-body">
+        <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px">
+          <div>
+            <div style="font-size:11px;color:#666;font-weight:700">فاتورة إلى</div>
+            <div style="font-size:18px;font-weight:900">${esc(inv.customerName)}</div>
+            <div style="color:#666;direction:ltr">📱 ${esc(inv.customerPhone)}</div>
+            <div style="margin-top:8px;font-size:13px">${inv.items.length} صنف • ${totalCopies} نسخة • <span class="badge ${inv.status}">${inv.status==='paid'?'مدفوعة':inv.status==='partial'?'جزئى':'غير مدفوعة'}</span></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <div id="qr-cust" class="qr-box"></div>
+            <div id="qr-inv" class="qr-box"></div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>الصنف</th><th style="text-align:center">نسخ</th><th style="text-align:center">السعر</th><th style="text-align:end">الإجمالى</th></tr></thead>
+          <tbody>${inv.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.name)}</td><td style="text-align:center">${it.quantity}</td><td style="text-align:center">${fmt(it.price)}</td><td style="text-align:end;font-weight:800">${fmt(it.price*it.quantity)}</td></tr>`).join('')}</tbody>
+        </table>
+        <div class="totals">
+          <div><span>الإجمالى</span><b>${fmt(inv.total)}</b></div>
+          <div><span>المدفوع</span><b style="color:#16a34a">${fmt(inv.paid)}</b></div>
+          <div class="big"><span>المتبقى</span><span>${fmt(remaining)}</span></div>
+        </div>
+        ${inv.notes?`<div style="margin-top:14px;padding:10px;border:1px dashed #ccc;border-radius:10px;font-size:13px;color:#666"><b>ملاحظات:</b> ${esc(inv.notes)}</div>`:''}
+      </div>
+      <div class="inv-ft" onclick="sendToDev('${inv.id}')">
+        <div style="font-size:11px;color:#666;letter-spacing:2px">✦ برمجة وتطوير ✦</div>
+        <div class="dev">${DEV.name} (${DEV.brand})</div>
+        <div class="ph">💬 ${DEV.phone}</div>
+        <div class="it">يسعدنى تواصلكم معى لتنفيذ مشاريعكم البرمجية</div>
+      </div>
+    </article>`;
+  root.innerHTML=shell("invoices",html);
+  drawQR("qr-cust",viewUrl("customer",inv.customerId),100,"العميل");
+  drawQR("qr-inv",viewUrl("invoice",inv.id),100,"الفاتورة");
+}
+
+// Public views (مع تحديث لفك تشفير البيانات من الرابط إن وجدت)
+function renderInvoiceView(id){
+  let inv=data.invoices.find(x=>x.id===id);
+  if(!inv) {
+      // محاولة استخراج البيانات من الرابط في حالة عدم توافر التخزين المحلي (للهواتف)
+      const dStr = location.hash.split('?d=')[1];
+      if (dStr) {
+          try {
+              const m = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(dStr)))));
+              inv = {
+                  number: m.n, customerName: m.c, customerPhone: m.ph,
+                  total: m.t, paid: m.p, createdAt: m.d,
+                  items: m.i.map(it => ({name: it.n, quantity: it.q, price: it.p}))
+              };
+          } catch(e) {}
+      }
+  }
+  
+  if(!inv){root.innerHTML='<div class="public-wrap"><div class="card empty">الفاتورة غير موجودة أو الرابط غير صالح</div></div>';return}
+  const remaining=inv.total-inv.paid;
+  inv.status = inv.paid >= inv.total ? 'paid' : (inv.paid > 0 ? 'partial' : 'unpaid');
+  
+  root.innerHTML=`<div class="public-wrap"><article class="inv">
+    <div class="inv-hd"><div><div style="font-size:12px;opacity:.9">📚 ${LIB.name}</div><h1>فاتورة</h1></div>
+      <div style="text-align:end"><div style="font-weight:900">${inv.number}</div><div style="font-size:11px;opacity:.9">${fmtDate(inv.createdAt)}</div></div></div>
+    <div class="inv-body">
+      <div style="font-size:18px;font-weight:900">${esc(inv.customerName)}</div>
+      <div style="color:#666;direction:ltr">📱 ${esc(inv.customerPhone)}</div>
+      <table style="margin-top:14px">
+        <thead><tr><th>الصنف</th><th>نسخ</th><th>السعر</th><th>الإجمالى</th></tr></thead>
+        <tbody>${inv.items.map(it=>`<tr><td>${esc(it.name)}</td><td>${it.quantity}</td><td>${fmt(it.price)}</td><td><b>${fmt(it.price*it.quantity)}</b></td></tr>`).join('')}</tbody>
+      </table>
+      <div class="totals">
+        <div><span>الإجمالى</span><b>${fmt(inv.total)}</b></div>
+        <div><span>المدفوع</span><b style="color:#16a34a">${fmt(inv.paid)}</b></div>
+        <div class="big"><span>المتبقى</span><span>${fmt(remaining)}</span></div>
+      </div>
+    </div>
+    <div class="inv-ft"><div class="dev">${DEV.name} (${DEV.brand})</div><div class="ph">💬 ${DEV.phone}</div><div class="it">يسعدنى تواصلكم معى لتنفيذ مشاريعكم البرمجية</div></div>
+  </article></div>`;
+}
+
+function renderCustomerView(id){
+  let c=data.customers.find(x=>x.id===id);
+  let s = null;
+  
+  if(c){
+      s=custStats(id);
+  } else {
+      const dStr = location.hash.split('?d=')[1];
+      if (dStr) {
+          try {
+              const m = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(dStr)))));
+              c = { name: m.n, phone: m.ph };
+              s = { invoices: Array(m.inv).fill({_h:true}), copies: '-', paid: m.p, due: m.due };
+          } catch(e) {}
+      }
+  }
+  
+  if(!c || !s){root.innerHTML='<div class="public-wrap"><div class="card empty">العميل غير موجود</div></div>';return}
+  
+  root.innerHTML=`<div class="public-wrap"><div class="inv"><div class="inv-hd"><div><div style="font-size:12px;opacity:.9">📚 ${LIB.name}</div><h1>بطاقة عميل</h1></div></div>
+    <div class="inv-body">
+      <div style="font-size:22px;font-weight:900">${esc(c.name)}</div>
+      <div style="color:#666;direction:ltr">📱 ${esc(c.phone||'')}</div>
+      <div class="grid cols-4" style="margin-top:14px">
+        <div class="stat"><div class="v">${s.invoices.length}</div><div class="l">فواتير</div></div>
+        <div class="stat"><div class="v">${s.copies}</div><div class="l">نسخ</div></div>
+        <div class="stat"><div class="v" style="color:#16a34a">${fmt(s.paid)}</div><div class="l">مدفوع</div></div>
+        <div class="stat"><div class="v" style="color:#dc2626">${fmt(s.due)}</div><div class="l">متأخر</div></div>
+      </div>
+      <h3 style="margin-top:18px">الفواتير</h3>
+      ${s.invoices.filter(i=>!i._h).map(i=>`<div class="item"><div class="info"><div class="n">${i.number}</div><div class="m">${fmtDate(i.createdAt)}</div></div><div><b>${fmt(i.total)}</b> • <span class="badge ${i.status}">${i.status==='paid'?'مدفوعة':i.status==='partial'?'جزئى':'غير مدفوعة'}</span></div></div>`).join('')||'<div class="empty">باقي التفاصيل تتطلب الفتح من نظام المكتبة الرئيسي</div>'}
+    </div>
+    <div class="inv-ft"><div class="dev">${DEV.name} (${DEV.brand})</div><div class="ph">💬 ${DEV.phone}</div></div>
+  </div></div>`;
+}
+
+// تعديل الدالة لتعمل بذكاء في وضع الأوفلاين و الأونلاين
+function viewUrl(kind,id){
+  let base = location.origin;
+  if (!base || base === "null") base = location.protocol + "//" + location.host;
+  
+  // إذا كان النظام يعمل بدون إنترنت (من ملف مباشرة)، نعرض بيانات نصية فورية داخل الـ QR
+  if (location.protocol === 'file:') {
+      if (kind === "invoice") {
+          const inv = data.invoices.find(x => x.id === id);
+          if (inv) return `مكتبة: ${LIB.name}\nفاتورة: ${inv.number}\nالعميل: ${inv.customerName}\nالإجمالي: ${inv.total} ج\nالمدفوع: ${inv.paid} ج\nالمتبقي: ${inv.total - inv.paid} ج`;
+      } else if (kind === "customer") {
+          const c = data.customers.find(x => x.id === id);
+          if (c) {
+              const s = custStats(id);
+              return `العميل: ${c.name}\nالهاتف: ${c.phone}\nالفواتير: ${s.invoices.length}\nالمدفوع: ${s.paid} ج\nالمتأخرات: ${s.due} ج`;
+          }
+      }
+      return "بيانات غير متوفرة";
+  }
+  
+  // إذا كان النظام مرفوع على استضافة، نقوم بتضمين البيانات المشفرة ليعمل الرابط على أي هاتف
+  let url = base + location.pathname + "#/view/" + kind + "/" + id;
+  try {
+      if (kind === "invoice") {
+          const inv = data.invoices.find(x => x.id === id);
+          if (inv) {
+              const mini = { n: inv.number, c: inv.customerName, ph: inv.customerPhone, t: inv.total, p: inv.paid, d: inv.createdAt, i: inv.items.map(it => ({n: it.name, q: it.quantity, p: it.price})) };
+              url += "?d=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(mini)))));
+          }
+      } else if (kind === "customer") {
+          const c = data.customers.find(x => x.id === id);
+          if (c) {
+              const s = custStats(id);
+              const mini = { n: c.name, ph: c.phone, inv: s.invoices.length, p: s.paid, due: s.due };
+              url += "?d=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(mini)))));
+          }
+      }
+  } catch(e) {}
+  return url;
+}
+
+function drawQR(elId,text,size,label){
+  const el=document.getElementById(elId);if(!el)return;
+  el.innerHTML="";
+  new QRCode(el,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});
+  if(label){const d=document.createElement("div");d.textContent=label;d.style.marginTop="4px";el.appendChild(d)}
+}
+
+// ============ MODALS / ACTIONS ============
+function modal(html){
+  const w=document.createElement("div");w.className="modal";w.onclick=e=>{if(e.target===w)w.remove()};
+  w.innerHTML=`<div class="modal-card">${html}</div>`;
+  document.body.appendChild(w);return w;
+}
+function openAddCustomer(){
+  const m=modal(`<h3>➕ عميل جديد</h3>
+    <div class="field"><label>الاسم *</label><input id="cn" required></div>
+    <div class="field"><label>الهاتف *</label><input id="cp" placeholder="01xxxxxxxxx" required></div>
+    <div class="field"><label>ملاحظات</label><textarea id="cnote" rows="2"></textarea></div>
+    <div class="row"><button class="btn" id="csave">حفظ</button><button class="btn ghost" id="ccancel">إلغاء</button></div>`);
+  m.querySelector("#ccancel").onclick=()=>m.remove();
+  m.querySelector("#csave").onclick=()=>{
+    const n=m.querySelector("#cn").value.trim();const p=m.querySelector("#cp").value.trim();
+    if(!n||!p){alert("الاسم والهاتف مطلوبان");return}
+    addCustomer({name:n,phone:p,notes:m.querySelector("#cnote").value.trim()});m.remove();
+  };
+}
+function editCustomer(id){
+  const c=data.customers.find(x=>x.id===id);if(!c)return;
+  const m=modal(`<h3>✏️ تعديل العميل</h3>
+    <div class="field"><label>الاسم</label><input id="cn" value="${esc(c.name)}"></div>
+    <div class="field"><label>الهاتف</label><input id="cp" value="${esc(c.phone||'')}"></div>
+    <div class="field"><label>ملاحظات</label><textarea id="cnote" rows="2">${esc(c.notes||'')}</textarea></div>
+    <div class="row"><button class="btn" id="csave">حفظ</button><button class="btn ghost" id="ccancel">إلغاء</button></div>`);
+  m.querySelector("#ccancel").onclick=()=>m.remove();
+  m.querySelector("#csave").onclick=()=>{
+    updateCustomer(id,{name:m.querySelector("#cn").value.trim(),phone:m.querySelector("#cp").value.trim(),notes:m.querySelector("#cnote").value.trim()});
+    m.remove();
+  };
+}
+function openAddItem(cid){
+  const m=modal(`<h3>➕ إضافة صنف</h3>
+    <div class="field"><label>اسم الصنف *</label><input id="in" placeholder="مثال: كتاب الرياضيات"></div>
+    <div class="row">
+      <div class="field"><label>عدد النسخ</label><input id="iq" type="number" value="1" min="1"></div>
+      <div class="field"><label>سعر النسخة</label><input id="ip" type="number" value="0" min="0" step="0.5"></div>
+    </div>
+    <div class="row"><button class="btn" id="isave">حفظ</button><button class="btn ghost" id="icancel">إلغاء</button></div>`);
+  m.querySelector("#icancel").onclick=()=>m.remove();
+  m.querySelector("#isave").onclick=()=>{
+    const n=m.querySelector("#in").value.trim();
+    if(!n){alert("اسم الصنف مطلوب");return}
+    addItemToCustomer(cid,{name:n,quantity:Number(m.querySelector("#iq").value)||1,price:Number(m.querySelector("#ip").value)||0});
+    m.remove();
+  };
+}
+function openCreateInvoice(cid){
+  const c=data.customers.find(x=>x.id===cid);
+  const items=(c.items||[]).filter(i=>!i.invoiced);
+  const total=items.reduce((s,i)=>s+i.price*i.quantity,0);
+  const m=modal(`<h3>🧾 إصدار فاتورة</h3>
+    <div style="background:var(--bg);padding:10px;border-radius:10px;margin-bottom:10px">
+      <div>${items.length} صنف</div><div style="font-size:20px;font-weight:900;color:var(--primary)">${fmt(total)}</div>
+    </div>
+    <div class="field"><label>المبلغ المدفوع</label><input id="pd" type="number" value="0" min="0" max="${total}" step="0.5"></div>
+    <div class="field"><label>ملاحظات</label><textarea id="nt" rows="2"></textarea></div>
+    <div class="row"><button class="btn success" id="ok">إصدار</button><button class="btn ghost" id="cn">إلغاء</button></div>`);
+  m.querySelector("#cn").onclick=()=>m.remove();
+  m.querySelector("#ok").onclick=()=>{
+    const inv=createInvoice(cid,m.querySelector("#pd").value,m.querySelector("#nt").value);
+    m.remove();
+    if(inv)nav('/invoice/'+inv.id);
+  };
+}
+
+function buildMsg(inv){
+  const r=inv.total-inv.paid;
+  return `*فاتورة من ${LIB.name}*
+رقم: ${inv.number}
+العميل: ${inv.customerName}
+التاريخ: ${fmtDate(inv.createdAt)}
+
+*التفاصيل:*
+${inv.items.map(it=>`• ${it.name} - ${it.quantity} × ${fmt(it.price)}`).join('\n')}
+
+الإجمالى: ${fmt(inv.total)}
+المدفوع: ${fmt(inv.paid)}
+المتبقى: ${fmt(r)}
+
+— ${DEV.name} (${DEV.brand}) — ${DEV.phone}`;
+}
+function sendWhats(id){
+  const inv=data.invoices.find(x=>x.id===id);if(!inv)return;
+  window.open(`https://wa.me/${normPhone(inv.customerPhone)}?text=${encodeURIComponent(buildMsg(inv))}`,"_blank");
+}
+function sendToDev(id){
+  const inv=data.invoices.find(x=>x.id===id);if(!inv)return;
+  window.open(`https://wa.me/${DEV.intl}?text=${encodeURIComponent("📩 فاتورة:\n\n"+buildMsg(inv))}`,"_blank");
+}
+function downloadInvoiceHTML(id){
+  const inv=data.invoices.find(x=>x.id===id);if(!inv)return;
+  const r=inv.total-inv.paid;
+  const qrLib='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+  const html=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${inv.number}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>body{font-family:Cairo,sans-serif;background:#f5f4ff;padding:20px;margin:0}
+.c{max-width:720px;margin:auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(80,40,160,.15)}
+.h{background:linear-gradient(135deg,#7c3aed,#3b82f6,#06b6d4);color:#fff;padding:24px;display:flex;justify-content:space-between}
+.b{padding:24px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{padding:8px;border-bottom:1px solid #eee;text-align:start;font-size:13px}th{background:#f5f3ff;color:#6b21a8}
+.t{margin-top:14px;margin-inline-start:auto;max-width:280px;background:#faf8ff;padding:14px;border-radius:12px}.t div{display:flex;justify-content:space-between;margin:5px 0}.t .big{font-size:18px;font-weight:900;color:#7c3aed;border-top:1px solid #ddd;padding-top:8px;margin-top:8px}
+.f{background:#faf5ff;padding:16px;text-align:center;border-top:2px dashed #e9d5ff}.f .d{font-size:15px;font-weight:900;color:#7c3aed}.qr{display:inline-block;padding:6px;background:#fff;border:1px solid #eee;border-radius:10px;margin:4px;text-align:center;font-size:10px;color:#666}
+@media print{body{background:#fff;padding:0}.c{box-shadow:none}}</style></head>
+<body><div class="c">
+<div class="h"><div><div style="font-size:12px;opacity:.9">📚 ${LIB.name}</div><h1 style="margin:4px 0">فاتورة</h1></div>
+<div style="text-align:end"><div style="font-weight:900">${inv.number}</div><div style="font-size:12px;opacity:.9">${fmtDate(inv.createdAt)}</div></div></div>
+<div class="b"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+<div><div style="font-weight:900;font-size:18px">${esc(inv.customerName)}</div><div style="color:#666;direction:ltr">📱 ${esc(inv.customerPhone)}</div></div>
+<div><div class="qr" id="qc"></div><div class="qr" id="qi"></div></div></div>
+<table><thead><tr><th>#</th><th>الصنف</th><th>نسخ</th><th>السعر</th><th>الإجمالى</th></tr></thead><tbody>
+${inv.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.name)}</td><td>${it.quantity}</td><td>${fmt(it.price)}</td><td><b>${fmt(it.price*it.quantity)}</b></td></tr>`).join('')}
+</tbody></table>
+<div class="t"><div><span>الإجمالى</span><b>${fmt(inv.total)}</b></div><div><span>المدفوع</span><b style="color:#16a34a">${fmt(inv.paid)}</b></div><div class="big"><span>المتبقى</span><span>${fmt(r)}</span></div></div>
+</div>
+<div class="f"><div style="font-size:11px;color:#666;letter-spacing:2px">✦ برمجة وتطوير ✦</div><div class="d">${DEV.name} (${DEV.brand})</div><div style="font-weight:800;direction:ltr;margin-top:4px">💬 ${DEV.phone}</div><div style="font-size:11px;color:#666;font-style:italic;margin-top:6px">يسعدنى تواصلكم معى لتنفيذ مشاريعكم البرمجية</div></div>
+</div>
+<script src="${qrLib}"><\/script>
+<script>new QRCode(document.getElementById('qc'),{text:${JSON.stringify(viewUrl("customer",inv.customerId))},width:90,height:90});
+new QRCode(document.getElementById('qi'),{text:${JSON.stringify(viewUrl("invoice",inv.id))},width:90,height:90});
+document.getElementById('qc').insertAdjacentHTML('beforeend','<div>العميل</div>');
+document.getElementById('qi').insertAdjacentHTML('beforeend','<div>الفاتورة</div>');<\/script>
+</body></html>`;
+  const blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=inv.number+".html";a.click();
+}
+
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+
+// Expose
+window.nav=nav;window.toggleTheme=toggleTheme;window.logout=logout;
+window.openAddCustomer=openAddCustomer;window.openAddItem=openAddItem;window.openCreateInvoice=openCreateInvoice;
+window.editCustomer=editCustomer;window.deleteCustomer=deleteCustomer;window.removeItem=removeItem;
+window.updatePaid=updatePaid;window.deleteInvoice=deleteInvoice;
+window.sendWhats=sendWhats;window.sendToDev=sendToDev;window.downloadInvoiceHTML=downloadInvoiceHTML;
+
+render();
+</script>
+</body>
+</html>
